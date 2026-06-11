@@ -1,0 +1,469 @@
+<Window x:Class="WibSS.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Wib'SS"
+        Width="560" Height="760"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        Background="{DynamicResource Brush.Window}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="Segoe UI">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="48" ResizeBorderThickness="4"
+                      CornerRadius="0" GlassFrameThickness="-1"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Renk önizleme düğmesi (renk seçiciyi açar) -->
+        <ControlTemplate x:Key="SwatchBtn" TargetType="Button">
+            <Border x:Name="sw" CornerRadius="8" Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"/>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="sw" Property="BorderBrush"
+                            Value="{DynamicResource Brush.Accent}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Başlık çubuğu ===== -->
+        <Grid Grid.Row="0" Margin="16,0,8,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="24" Height="24" CornerRadius="7"
+                        Background="{DynamicResource Brush.Accent}">
+                    <Path Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Data="M 7,9.5 L 7,7 L 9.5,7 M 14.5,7 L 17,7 L 17,9.5 M 17,14.5 L 17,17 L 14.5,17 M 9.5,17 L 7,17 L 7,14.5"/>
+                </Border>
+                <TextBlock Text="Wib'SS" FontSize="15" FontWeight="SemiBold"
+                           Margin="10,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.Text}"/>
+                <TextBlock x:Name="TbWinTitle" FontSize="15" Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.TextDim}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <Button x:Name="BtnHelp" Style="{StaticResource CaptionBtn}" Content="&#xE897;"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnHelp_Click"/>
+                <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnMin_Click"/>
+                <Button Style="{StaticResource CaptionBtn}" Content="&#xE8BB;"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnClose_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== İçerik ===== -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,0">
+            <StackPanel Margin="0,4,0,24">
+
+                <!-- Tema -->
+                <TextBlock x:Name="TbSecAppearance" Style="{StaticResource SectionTitle}"/>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ThemeLight" Style="{StaticResource ThemeCard}"
+                                 GroupName="Theme" Checked="Theme_Checked" Tag="Light">
+                        <StackPanel>
+                            <Border Width="64" Height="44" CornerRadius="7" Background="#F5F6FA"
+                                    BorderBrush="#E2E4EC" BorderThickness="1">
+                                <StackPanel Margin="7">
+                                    <Border Height="6" CornerRadius="3" Background="#3B6FE0"
+                                            Width="24" HorizontalAlignment="Left"/>
+                                    <Border Height="4" CornerRadius="2" Background="#C9CBD6"
+                                            Width="40" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                                    <Border Height="4" CornerRadius="2" Background="#E2E4EC"
+                                            Width="32" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="LblThemeLight" FontSize="12" HorizontalAlignment="Center"
+                                       Margin="0,7,0,0" Foreground="{DynamicResource Brush.Text}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="ThemeDark" Style="{StaticResource ThemeCard}"
+                                 GroupName="Theme" Checked="Theme_Checked" Tag="Dark">
+                        <StackPanel>
+                            <Border Width="64" Height="44" CornerRadius="7" Background="#26272E"
+                                    BorderBrush="#36373F" BorderThickness="1">
+                                <StackPanel Margin="7">
+                                    <Border Height="6" CornerRadius="3" Background="#5B8CFF"
+                                            Width="24" HorizontalAlignment="Left"/>
+                                    <Border Height="4" CornerRadius="2" Background="#4A4B55"
+                                            Width="40" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                                    <Border Height="4" CornerRadius="2" Background="#36373F"
+                                            Width="32" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="LblThemeDark" FontSize="12" HorizontalAlignment="Center"
+                                       Margin="0,7,0,0" Foreground="{DynamicResource Brush.Text}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="ThemeOled" Style="{StaticResource ThemeCard}"
+                                 GroupName="Theme" Checked="Theme_Checked" Tag="Oled">
+                        <StackPanel>
+                            <Border Width="64" Height="44" CornerRadius="7" Background="#000000"
+                                    BorderBrush="#1F2027" BorderThickness="1">
+                                <StackPanel Margin="7">
+                                    <Border Height="6" CornerRadius="3" Background="#5B8CFF"
+                                            Width="24" HorizontalAlignment="Left"/>
+                                    <Border Height="4" CornerRadius="2" Background="#33343C"
+                                            Width="40" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                                    <Border Height="4" CornerRadius="2" Background="#1F2027"
+                                            Width="32" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="LblThemeOled" FontSize="12" HorizontalAlignment="Center"
+                                       Margin="0,7,0,0" Foreground="{DynamicResource Brush.Text}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="ThemeCustom" Style="{StaticResource ThemeCard}"
+                                 GroupName="Theme" Checked="Theme_Checked" Tag="Custom">
+                        <StackPanel>
+                            <Border x:Name="CustomPreview" Width="64" Height="44" CornerRadius="7"
+                                    Background="#1E1F24" BorderBrush="#36373F" BorderThickness="1">
+                                <StackPanel Margin="7">
+                                    <Border x:Name="CustomPreviewAccent" Height="6" CornerRadius="3"
+                                            Background="#5B8CFF" Width="24" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="13" Margin="0,5,0,0"
+                                               Foreground="#888B96"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="LblThemeCustom" FontSize="12" HorizontalAlignment="Center"
+                                       Margin="0,7,0,0" Foreground="{DynamicResource Brush.Text}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <!-- Beni Şaşırt: rastgele uyumlu renk ikilisi -->
+                    <Button x:Name="BtnSurprise" Cursor="Hand" Click="BtnSurprise_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" Background="{DynamicResource Brush.Card}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
+                                        BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background"
+                                                Value="{DynamicResource Brush.CardHover}"/>
+                                        <Setter TargetName="bd" Property="BorderBrush"
+                                                Value="{DynamicResource Brush.Accent}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel>
+                            <Border Width="64" Height="44" CornerRadius="7"
+                                    Background="{DynamicResource Brush.Window}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
+                                    BorderThickness="1">
+                                <TextBlock Text="&#xE8B1;" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="18" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.Accent}"/>
+                            </Border>
+                            <TextBlock x:Name="LblSurprise" FontSize="12"
+                                       HorizontalAlignment="Center" Margin="0,7,0,0"
+                                       Foreground="{DynamicResource Brush.Text}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Özel tema renkleri -->
+                <Border x:Name="CustomColorsPanel" Style="{StaticResource Card}"
+                        Margin="0,10,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid Margin="0,2">
+                            <TextBlock x:Name="LblCustomBg" Style="{StaticResource Body}"/>
+                            <Button x:Name="BtnPickBg" Width="52" Height="28" Cursor="Hand"
+                                    HorizontalAlignment="Right"
+                                    Template="{StaticResource SwatchBtn}"
+                                    Click="BtnPickBg_Click"/>
+                        </Grid>
+                        <Grid Margin="0,10,0,2">
+                            <TextBlock x:Name="LblCustomAccent" Style="{StaticResource Body}"/>
+                            <Button x:Name="BtnPickAccent" Width="52" Height="28" Cursor="Hand"
+                                    HorizontalAlignment="Right"
+                                    Template="{StaticResource SwatchBtn}"
+                                    Click="BtnPickAccent_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Dil -->
+                <TextBlock x:Name="TbSecLang" Style="{StaticResource SectionTitle}"/>
+                <ComboBox x:Name="CmbLanguage" Style="{StaticResource Combo}"
+                          SelectionChanged="CmbLanguage_SelectionChanged"/>
+
+                <!-- Genel -->
+                <TextBlock x:Name="TbSecGeneral" Style="{StaticResource SectionTitle}"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblTray" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfTray" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkTray" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkTray_Changed" Unchecked="ChkTray_Changed"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblStartup" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfStartup" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkStartup" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkStartup_Changed" Unchecked="ChkStartup_Changed"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,4">
+                            <TextBlock x:Name="LblNotif" Style="{StaticResource Body}"/>
+                            <ComboBox x:Name="CmbNotif" Style="{StaticResource Combo}" Width="170"
+                                      HorizontalAlignment="Right"
+                                      SelectionChanged="CmbNotif_SelectionChanged"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Kısayollar -->
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="TbSecHotkeys" Style="{StaticResource SectionTitle}"/>
+                    <Button x:Name="InfHotkeys" Style="{StaticResource Info}"
+                            Margin="6,12,0,0"/>
+                </StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkRegion" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkRegion" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkPrimary" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkPrimary" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkAll" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkAll" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkCopy" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkCopy" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkSave" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkSave" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                        <Grid Margin="0,3">
+                            <TextBlock x:Name="LblHkRetake" Style="{StaticResource Body}"/>
+                            <TextBox x:Name="HkRetake" Style="{StaticResource Input}" Width="160"
+                                     HorizontalAlignment="Right" IsReadOnly="True"
+                                     IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Kayıt konumu -->
+                <TextBlock x:Name="TbSecSave" Style="{StaticResource SectionTitle}"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtSavePath" Style="{StaticResource Body}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="BtnBrowse" Style="{StaticResource Btn}"
+                                    Click="BtnBrowse_Click"/>
+                            <Button x:Name="BtnOpenFolder" Style="{StaticResource Btn}"
+                                    Margin="8,0,0,0" Click="BtnOpenFolder_Click"/>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,12,0,8"/>
+                        <Grid>
+                            <TextBlock x:Name="LblSaveFormat" Style="{StaticResource Body}"/>
+                            <ComboBox x:Name="CmbFormat" Style="{StaticResource Combo}" Width="170"
+                                      HorizontalAlignment="Right"
+                                      SelectionChanged="CmbFormat_SelectionChanged"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Mod eklentileri -->
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="TbSecMods" Style="{StaticResource SectionTitle}"/>
+                    <Button x:Name="InfMods" Style="{StaticResource Info}"
+                            Margin="6,12,0,0"/>
+                </StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModPencil" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModPencil" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModPencil" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModPencil_Changed" Unchecked="ChkModPencil_Changed"/>
+                        </Grid>
+                        <!-- Pencil modunun kendi kısayolları (mod açıkken görünür) -->
+                        <StackPanel x:Name="PnlPencilKeys" Visibility="Collapsed" Margin="14,2,0,6">
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkToolShape" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkToolShape" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkToolArrow" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkToolArrow" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkToolText" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkToolText" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkToolPencil" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkToolPencil" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModSelShapes" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModSelShapes" Style="{StaticResource Info}"/>
+                                <Border x:Name="WarnSelShapes" Width="17" Height="17"
+                                        CornerRadius="9" Margin="7,0,0,0"
+                                        VerticalAlignment="Center" Visibility="Collapsed"
+                                        Background="{DynamicResource Brush.Danger}"
+                                        ToolTipService.InitialShowDelay="100"
+                                        ToolTipService.ShowDuration="30000">
+                                    <TextBlock Text="!" Foreground="White" FontWeight="Bold"
+                                               FontSize="11" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                </Border>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModSelShapes" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModSelShapes_Changed" Unchecked="ChkModSelShapes_Changed"/>
+                        </Grid>
+                        <!-- Seçim Şekilleri modunun kısayolları -->
+                        <StackPanel x:Name="PnlSelShapeKeys" Visibility="Collapsed" Margin="14,2,0,6">
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkSelRect" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkSelRect" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkSelEllipse" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkSelEllipse" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkSelFree" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkSelFree" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModSmallKb" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModSmallKb" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModSmallKb" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModSmallKb_Changed" Unchecked="ChkModSmallKb_Changed"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModShare" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModShare" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModShare" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModShare_Changed" Unchecked="ChkModShare_Changed"/>
+                        </Grid>
+                        <StackPanel x:Name="PnlShareKeys" Visibility="Collapsed" Margin="14,2,0,6">
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkShare" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkShare" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModOcr" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModOcr" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModOcr" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModOcr_Changed" Unchecked="ChkModOcr_Changed"/>
+                        </Grid>
+                        <StackPanel x:Name="PnlOcrKeys" Visibility="Collapsed" Margin="14,2,0,6">
+                            <Grid Margin="0,3">
+                                <TextBlock x:Name="LblHkOcr" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBox x:Name="HkOcr" Style="{StaticResource Input}" Width="120"
+                                         HorizontalAlignment="Right" IsReadOnly="True"
+                                         IsReadOnlyCaretVisible="False" Cursor="Hand" TextAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,8"/>
+                        <Grid Margin="0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="LblModCursor" Style="{StaticResource Body}"/>
+                                <Button x:Name="InfModCursor" Style="{StaticResource Info}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ChkModCursor" Style="{StaticResource Switch}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Checked="ChkModCursor_Changed" Unchecked="ChkModCursor_Changed"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ===== Alt bilgi ===== -->
+        <Grid Grid.Row="2" Margin="24,8,24,16">
+            <TextBlock x:Name="LblVersion" VerticalAlignment="Center" FontSize="12"
+                       Foreground="{DynamicResource Brush.TextDim}"/>
+            <Button x:Name="BtnQuit" Style="{StaticResource Btn}"
+                    HorizontalAlignment="Right" Click="BtnQuit_Click"/>
+        </Grid>
+    </Grid>
+</Window>

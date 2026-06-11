@@ -1,0 +1,179 @@
+<Window x:Class="WibSS.UI.CaptureOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Wib'SS"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        Topmost="True" Background="Black" Cursor="Cross"
+        ShowActivated="True">
+
+    <Window.Resources>
+        <!-- Araç çubuğu düğmesi: uygulama temasına uyumlu -->
+        <Style x:Key="OToolBtn" TargetType="Button">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background"
+                                        Value="{DynamicResource Brush.CardHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource Brush.TextDim}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Renk noktası -->
+        <Style x:Key="ODot" TargetType="Button">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="ring" Stroke="{DynamicResource Brush.Text}"
+                                     StrokeThickness="1" Opacity="0.5" Visibility="Collapsed"/>
+                            <Ellipse x:Name="selRing" Stroke="{DynamicResource Brush.Text}"
+                                     StrokeThickness="2" Visibility="Collapsed"/>
+                            <Ellipse Margin="4" Fill="{TemplateBinding Background}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="on">
+                                <Setter TargetName="selRing" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ring" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <!-- Taban: önceden karartılmış ekran görüntüsü. Üstte: orijinal görüntü,
+             yalnızca seçim alanına kırpılır (Clip). Sürüklerken sadece kırpma
+             dikdörtgeni değişir — tüm ekran yeniden çizilmez (GPU dostu). -->
+        <Image x:Name="ScreenImage" Stretch="Fill"
+               RenderOptions.BitmapScalingMode="NearestNeighbor"
+               RenderOptions.EdgeMode="Aliased"/>
+        <Rectangle x:Name="DimRect" Fill="#7A000000" IsHitTestVisible="False"/>
+        <Image x:Name="BrightImage" Stretch="Fill" IsHitTestVisible="False"
+               RenderOptions.BitmapScalingMode="NearestNeighbor"
+               RenderOptions.EdgeMode="Aliased"/>
+
+        <!-- Kalem / şekil çizimleri -->
+        <Canvas x:Name="DrawCanvas" IsHitTestVisible="False"/>
+
+        <!-- Seçim çerçevesi ve boyut etiketi -->
+        <Path x:Name="SelOutline" Stroke="White" StrokeThickness="1.2"
+              IsHitTestVisible="False" Visibility="Collapsed"/>
+        <Canvas x:Name="UiCanvas" IsHitTestVisible="False">
+            <Rectangle x:Name="SelBorder" Stroke="White" StrokeThickness="1"
+                       Visibility="Collapsed" SnapsToDevicePixels="True"/>
+            <Border x:Name="SizeLabel" Background="{DynamicResource Brush.Card}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    CornerRadius="6" Padding="8,3" Visibility="Collapsed">
+                <TextBlock x:Name="SizeText" Foreground="{DynamicResource Brush.Text}"
+                           FontSize="12"/>
+            </Border>
+        </Canvas>
+
+        <!-- İpucu -->
+        <Border x:Name="HintPill" Background="{DynamicResource Brush.Card}"
+                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                CornerRadius="999" Padding="16,8" HorizontalAlignment="Center"
+                VerticalAlignment="Top" Margin="0,28,0,0" IsHitTestVisible="False">
+            <TextBlock x:Name="HintText" Foreground="{DynamicResource Brush.Text}"
+                       FontSize="13"/>
+        </Border>
+
+        <!-- Seçim şekli çubuğu (Seçim Şekilleri modu açıkken) -->
+        <Border x:Name="ShapeBar" Background="{DynamicResource Brush.Card}"
+                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                CornerRadius="10" Padding="6,5" HorizontalAlignment="Center"
+                VerticalAlignment="Top" Margin="0,76,0,0" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="BtnSelRect" Style="{StaticResource OToolBtn}"
+                        Content="&#xE739;" Click="BtnSelRect_Click"/>
+                <Button x:Name="BtnSelEllipse" Style="{StaticResource OToolBtn}"
+                        FontFamily="Segoe UI" FontSize="17"
+                        Content="&#x25CB;" Click="BtnSelEllipse_Click"/>
+                <Button x:Name="BtnSelFree" Style="{StaticResource OToolBtn}"
+                        Content="&#xE70F;" Click="BtnSelFree_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Araç çubuğu -->
+        <Canvas x:Name="ChromeCanvas">
+            <Border x:Name="Toolbar" Visibility="Collapsed"
+                    Background="{DynamicResource Brush.Card}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    CornerRadius="10" Padding="6,5" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="BtnCopy" Style="{StaticResource OToolBtn}"
+                            Content="&#xE8C8;" Click="BtnCopy_Click"/>
+                    <Button x:Name="BtnSave" Style="{StaticResource OToolBtn}"
+                            Content="&#xE74E;" Click="BtnSave_Click"/>
+                    <Button x:Name="BtnShare" Style="{StaticResource OToolBtn}"
+                            Content="&#xE72D;" Click="BtnShare_Click"/>
+                    <Button x:Name="BtnOcr" Style="{StaticResource OToolBtn}"
+                            FontFamily="Segoe UI" FontWeight="Bold" FontSize="15"
+                            Content="T" Click="BtnOcr_Click"/>
+                    <Button x:Name="BtnRetake" Style="{StaticResource OToolBtn}"
+                            Content="&#xE72C;" Click="BtnRetake_Click"/>
+
+                    <StackPanel x:Name="ModTools" Orientation="Horizontal" Visibility="Collapsed">
+                        <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="6,4"/>
+                        <Button x:Name="BtnPencil" Style="{StaticResource OToolBtn}"
+                                Content="&#xE70F;" Click="BtnPencil_Click"/>
+                        <Button x:Name="BtnRect" Style="{StaticResource OToolBtn}"
+                                Content="&#xE739;" Click="BtnRect_Click"/>
+                        <Button x:Name="BtnEllipse" Style="{StaticResource OToolBtn}"
+                                FontFamily="Segoe UI" FontSize="17"
+                                Content="&#x25CB;" Click="BtnEllipse_Click"/>
+                        <Button x:Name="BtnArrow" Style="{StaticResource OToolBtn}"
+                                FontFamily="Segoe UI" FontSize="17"
+                                Content="&#x2197;" Click="BtnArrow_Click"/>
+                        <Button x:Name="BtnHighlight" Style="{StaticResource OToolBtn}"
+                                Content="&#xE7E6;" Click="BtnHighlight_Click"/>
+                        <Button x:Name="BtnText" Style="{StaticResource OToolBtn}"
+                                FontFamily="Segoe UI" FontWeight="Bold" FontSize="14"
+                                Content="A" Click="BtnText_Click"/>
+                        <Button x:Name="BtnUndoStroke" Style="{StaticResource OToolBtn}"
+                                Content="&#xE7A7;"
+                                IsEnabled="False" Click="BtnUndoStroke_Click"/>
+                        <StackPanel x:Name="ColorPanel" Orientation="Horizontal"
+                                    VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    </StackPanel>
+
+                    <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="6,4"/>
+                    <Button x:Name="BtnClose" Style="{StaticResource OToolBtn}"
+                            Content="&#xE711;" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>

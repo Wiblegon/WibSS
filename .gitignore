@@ -1,0 +1,17 @@
+# Derleme çıktıları
+bin/
+obj/
+publish/
+publish-full/
+*.zip
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# Diğer
+*.log
+
+# Yerel ara� ayarlar�
+.claude/
