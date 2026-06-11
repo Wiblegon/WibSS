@@ -90,7 +90,7 @@ kopyalayıp çevirmen yeterli. PR'lar memnuniyetle!
 ### Tek komutla kurulum (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/KULLANICI_ADIN/WibSS/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/wiblegon/WibSS/main/install.ps1 | iex
 ```
 
 ### Hazır sürüm (elle)
@@ -109,7 +109,7 @@ Gereksinim: Windows 10 (sürüm 1903+) veya Windows 11, 64-bit.
 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) kurulu olmalı.
 
 ```powershell
-git clone https://github.com/KULLANICI_ADIN/WibSS.git
+git clone https://github.com/wiblegon/WibSS.git
 cd WibSS
 .\build-release.ps1
 # Çıktı: publish\WibSS.exe

@@ -1,8 +1,8 @@
 # Wib'SS tek komut kurulum betigi
-# Kullanim:  irm https://raw.githubusercontent.com/KULLANICI/WibSS/main/install.ps1 | iex
+# Kullanim:  irm https://raw.githubusercontent.com/wiblegon/WibSS/main/install.ps1 | iex
 $ErrorActionPreference = "Stop"
 
-$repo = "KULLANICI/WibSS"   # GitHub deposu (kullanici-adi/depo)
+$repo = "wiblegon/WibSS"   # GitHub deposu (kullanici-adi/depo)
 $dest = Join-Path $env:LOCALAPPDATA "Programs\WibSS"
 
 Write-Host "Wib'SS indiriliyor..." -ForegroundColor Cyan

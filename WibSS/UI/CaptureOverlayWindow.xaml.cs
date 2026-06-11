@@ -80,7 +80,6 @@ namespace WibSS.UI
         private Tool _tool = Tool.None;
         private bool _drawing;
         private readonly RectangleGeometry _brightClip = new(new Rect(0, 0, 0, 0));
-        private DateTime _lastDragVisual = DateTime.MinValue;
 
         // Seçim Şekilleri modu
         private SelShape _selShape = SelShape.Rect;
@@ -390,22 +389,15 @@ namespace WibSS.UI
                 if (_freePts.Count == 0 || (pos - _freePts[^1]).Length > 2)
                     _freePts.Add(pos);
                 _sel = FreeBounds();
-
-                var nowF = DateTime.UtcNow;
-                if ((nowF - _lastDragVisual).TotalMilliseconds < 33) return;
-                _lastDragVisual = nowF;
                 UpdateSelectionVisuals();
                 return;
             }
 
             if (_dragging)
             {
+                // Kırpma tabanlı karartma ucuz olduğu için sınırlama yok:
+                // seçim, monitörün tam tazeleme hızında akar
                 _sel = new Rect(_dragStart, pos);
-
-                // GPU dostu: görsel güncellemeyi ~30fps ile sınırla
-                var now = DateTime.UtcNow;
-                if ((now - _lastDragVisual).TotalMilliseconds < 33) return;
-                _lastDragVisual = now;
                 UpdateSelectionVisuals();
             }
         }
